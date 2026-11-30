@@ -130,7 +130,7 @@ class ParserTests(unittest.TestCase):
             path = Path(tmp) / "page.json"
             output = Path(tmp) / "parsed.jsonl"
             path.write_text(json.dumps(record("<h1>Hello</h1>")), encoding="utf-8")
-            script = Path(__file__).resolve().parents[1] / "document_parser.py"
+            script = Path(__file__).resolve().parents[1] / "indexer" / "document_parser.py"
             result = subprocess.run([sys.executable, str(script), str(path), "--output", str(output)],
                                     capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(output.read_text())["heading_text"], "Hello")

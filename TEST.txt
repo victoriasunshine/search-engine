@@ -1,0 +1,230 @@
+MILESTONE 3 QUERY INVESTIGATIONS
+DRAFT - team relevance judgments and investigations remain pending.
+Baseline file: baseline_20261130T210722Z_04dcbb87.json
+After file: part_d_frozen_20261130T211104Z_9d87e489.json
+Recorded labels: 0 weak, 0 strong.
+Choose at least 20 queries with at least half observed weak at baseline.
+Current starter queries are candidates. Pending labels need evidence.
+P@5 uses five slots. Grades 1 and 2 are relevant. Unknown grades stay unknown.
+Timing uses a fresh Python process for each query. OS caches stay intact.
+Reader startup is recorded separately. Repeated samples use the same reader.
+
+Query: cristina lopes (Q01, set A)
+Intent: Person name
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 1.47 ms; repeat median 0.26 ms; repeat maximum 0.29 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 1.18 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: A - pending
+
+Query: ACM (Q02, set A)
+Intent: Acronym and case folding
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 4.99 ms; repeat median 3.96 ms; repeat maximum 4.66 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 5.76 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: A - pending
+
+Query: cs121 (Q03, set A)
+Intent: Alphanumeric course code
+Started as: pending
+Baseline evidence: 2 returned URLs in top 10; first use 0.49 ms; repeat median 0.03 ms; repeat maximum 0.05 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 0.52 ms; top-five overlap 2/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: A - pending
+
+Query: donald bren hall (Q04, set A)
+Intent: Place name
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 11.22 ms; repeat median 8.55 ms; repeat maximum 15.41 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 11.47 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: A - pending
+
+Query: ics 46 data structures (Q05, set A)
+Intent: Course code and subject
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 28.17 ms; repeat median 18.16 ms; repeat maximum 19.54 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 42.48 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: A - pending
+
+Query: machine learning (Q06, set B)
+Intent: Topic
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 13.13 ms; repeat median 11.26 ms; repeat maximum 17.67 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 14.01 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: B - pending
+
+Query: master of software engineering (Q07, set B)
+Intent: Program with stop words
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 41.58 ms; repeat median 28.34 ms; repeat maximum 28.48 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 42.03 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: B - pending
+
+Query: mashine learning (Q08, set B)
+Intent: Misspelling
+Started as: pending
+Baseline evidence: 0 returned URLs in top 10; first use 0.14 ms; repeat median 0.02 ms; repeat maximum 0.02 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 0.12 ms; top-five overlap 0/5; flags zero_results.
+Still open: baseline classification and human judgment
+Investigated by: B - pending
+
+Query: how to apply to the computer science graduate program (Q09, set B)
+Intent: Long query
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 81.40 ms; repeat median 63.15 ms; repeat maximum 64.93 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 76.72 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: B - pending
+
+Query: what is the difference between informatics and computer science (Q10, set B)
+Intent: Long common-word query
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 85.61 ms; repeat median 69.23 ms; repeat maximum 120.63 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 83.24 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: B - pending
+
+Query: computer science (Q11, set C)
+Intent: Very common terms
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 25.89 ms; repeat median 25.02 ms; repeat maximum 31.60 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 26.56 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: C - pending
+
+Query: undergraduate degree requirements (Q12, set C)
+Intent: Degree policies
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 11.91 ms; repeat median 9.12 ms; repeat maximum 15.54 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 11.89 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: C - pending
+
+Query: faculty research publications (Q13, set C)
+Intent: Ambiguous intent
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 15.93 ms; repeat median 13.68 ms; repeat maximum 20.20 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 15.95 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: C - pending
+
+Query: data science (Q14, set C)
+Intent: Short topic
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 33.37 ms; repeat median 20.83 ms; repeat maximum 27.74 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 18.65 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: C - pending
+
+Query: artificial intelligence research (Q15, set C)
+Intent: Research across page lengths
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 8.81 ms; repeat median 7.18 ms; repeat maximum 14.37 ms.
+Cause found: pending teammate investigation
+Change made: pending teammate findings
+Result: pending relevance review
+Measured after: first use 10.72 ms; top-five overlap 5/5; flags relevance_unjudged.
+Still open: baseline classification and human judgment
+Investigated by: C - pending
+
+Query: seminar series (Q16, set D)
+Intent: Relevant recurring ICS seminar series and schedules
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 6.02 ms; repeat median 4.03 ms; repeat maximum 4.07 ms.
+Cause found: Empty calendar variants occupy ranks 1-3; the actual series schedule is rank 6.
+Change made: Console preserves the existing ranked order and measures it reproducibly.
+Result: All top-ten URLs unchanged. Provisional P@5 is 0.80; ranking diversity remains open.
+Measured after: first use 6.27 ms; top-five overlap 5/5; flags none.
+Still open: Ask C to investigate duplicate-like variants and thin event pages; student review of grades pending.
+Investigated by: D draft prepared with assistant; student review pending
+
+Query: student affairs advising (Q17, set D)
+Intent: ICS student affairs office and actionable advising information
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 10.37 ms; repeat median 7.39 ms; repeat maximum 14.05 ms.
+Cause found: The first results contain real advising hours and contacts; several URL variants repeat the same information.
+Change made: Added reproducible comparisons to protect the useful results.
+Result: All top-ten URLs unchanged. Provisional P@5 is 1.00.
+Measured after: first use 10.21 ms; top-five overlap 5/5; flags none.
+Still open: Repeated URL variants consume result slots; student review of grades pending.
+Investigated by: D draft prepared with assistant; student review pending
+
+Query: graduate student handbook (Q18, set D)
+Intent: Official ICS graduate handbooks and policies
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 13.29 ms; repeat median 11.23 ms; repeat maximum 18.01 ms.
+Cause found: Rank 1 is the official handbook; rank 2 is unrelated neuroimaging-handbook news with incidental graduate navigation.
+Change made: Recorded the off-target page and preserved the successful first result for C to review.
+Result: All top-ten URLs unchanged. Provisional P@5 is 0.80 under the recorded handbook-and-policy intent.
+Measured after: first use 14.29 ms; top-five overlap 5/5; flags none.
+Still open: Navigation matches and resource-page relevance need a teammate spot-check.
+Investigated by: D draft prepared with assistant; student review pending
+
+Query: vpn wireless access (Q19, set D)
+Intent: UCI instructions for VPN or wireless network access
+Started as: pending
+Baseline evidence: 5 returned URLs in top 10; first use 7.69 ms; repeat median 3.78 ms; repeat maximum 9.99 ms.
+Cause found: Only five matches. A publications page and a course-paper page are off-target.
+Change made: Recorded the limited support coverage and off-target results for B/C; added comparison coverage.
+Result: All five URLs unchanged. Provisional P@5 is 0.60 when useful partial support links count.
+Measured after: first use 6.38 ms; top-five overlap 5/5; flags none.
+Still open: Support coverage is partial and two FAQ URL variants repeat content; student review of grades pending.
+Investigated by: D draft prepared with assistant; student review pending
+
+Query: course schedule fall quarter (Q20, set D)
+Intent: UCI course schedules for fall quarter
+Started as: pending
+Baseline evidence: 10 returned URLs in top 10; first use 17.71 ms; repeat median 14.97 ms; repeat maximum 21.50 ms.
+Cause found: The top result is faculty teaching history, followed by tutor recruitment. Actual fall course schedule pages rank lower.
+Change made: Recorded the ranking weakness for C; added repeatable baseline and regression checks.
+Result: All top-ten URLs unchanged. Provisional P@5 is 0.60, but top-1 relevance is 0.
+Measured after: first use 17.77 ms; top-five overlap 5/5; flags none.
+Still open: Candidate weak query because top-1 is off-target; C must investigate a general ranking improvement.
+Investigated by: D draft prepared with assistant; student review pending

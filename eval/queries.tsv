@@ -1,0 +1,21 @@
+id	set	text	type	note
+Q01	A	cristina lopes	pending	Person name
+Q02	A	ACM	pending	Acronym and case folding
+Q03	A	cs121	pending	Alphanumeric course code
+Q04	A	donald bren hall	pending	Place name
+Q05	A	ics 46 data structures	pending	Course code and subject
+Q06	B	machine learning	pending	Topic
+Q07	B	master of software engineering	pending	Program with stop words
+Q08	B	mashine learning	pending	Misspelling
+Q09	B	how to apply to the computer science graduate program	pending	Long query
+Q10	B	what is the difference between informatics and computer science	pending	Long common-word query
+Q11	C	computer science	pending	Very common terms
+Q12	C	undergraduate degree requirements	pending	Degree policies
+Q13	C	faculty research publications	pending	Ambiguous intent
+Q14	C	data science	pending	Short topic
+Q15	C	artificial intelligence research	pending	Research across page lengths
+Q16	D	seminar series	pending	Relevant recurring ICS seminar series and schedules
+Q17	D	student affairs advising	pending	ICS student affairs office and actionable advising information
+Q18	D	graduate student handbook	pending	Official ICS graduate handbooks and policies
+Q19	D	vpn wireless access	pending	UCI instructions for VPN or wireless network access
+Q20	D	course schedule fall quarter	pending	UCI course schedules for fall quarter
