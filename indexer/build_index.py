@@ -21,6 +21,7 @@ import heapq
 import json
 import os
 import shutil
+import sys
 import time
 
 from indexer.document_parser import iter_documents
@@ -35,6 +36,41 @@ MAX_POSTINGS = 2_000_000
 # Store every SEEK_EVERY-th lexicon term in seek.json (an index of the index),
 # so search can find a term without loading the whole lexicon.
 SEEK_EVERY = 64
+
+def peak_memory_mb():
+    """The most memory this Python process has used so far, check which one we are re on.
+    Returns None if it can't be measured."""
+    try:
+        if sys.platform == "win32":
+            # Windows: ask the system for this process's peak memory.
+            import ctypes
+            from ctypes import wintypes
+
+            class Counters(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                            ("PeakWorkingSetSize", ctypes.c_size_t),
+                            ("WorkingSetSize", ctypes.c_size_t),
+                            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                            ("PagefileUsage", ctypes.c_size_t),
+                            ("PeakPagefileUsage", ctypes.c_size_t)]
+
+            counters = Counters()
+            counters.cb = ctypes.sizeof(Counters)
+            process = ctypes.windll.kernel32.GetCurrentProcess()
+            ctypes.windll.psapi.GetProcessMemoryInfo(process, ctypes.byref(counters),
+                                                     counters.cb)
+            return counters.PeakWorkingSetSize / (1024 * 1024)
+
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform == "darwin":
+            return peak / (1024 * 1024)   # Mac reports bytes
+        return peak / 1024                # Linux reports kilobytes
+    except Exception:
+        return None
 
 
 def build(corpus, out_dir, max_postings=MAX_POSTINGS):
@@ -100,6 +136,7 @@ def build(corpus, out_dir, max_postings=MAX_POSTINGS):
         "skipped_empty": skipped_empty,
         "skipped_repeated_url": skipped_repeat,
         "build_seconds": round(time.time() - start),
+        "peak_memory_mb": None if peak_memory_mb() is None else round(peak_memory_mb()),
     }
     with open(os.path.join(out_dir, "meta.json"), "w") as meta:
         json.dump(stats, meta, indent=2)
@@ -176,6 +213,8 @@ def main():
     print("  Skipped: %d empty, %d repeated URL"
           % (stats["skipped_empty"], stats["skipped_repeated_url"]))
     print("  Build time:          %ds" % stats["build_seconds"])
+    if stats["peak_memory_mb"] is not None:
+        print("  Peak memory:         %d MB" % stats["peak_memory_mb"])
     if stats["partial_indexes"] < 3:
         print("  WARNING: fewer than 3 partial indexes; lower --max-postings")
 

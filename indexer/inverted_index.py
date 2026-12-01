@@ -17,7 +17,6 @@ class InvertedIndex:
 
         doc_id = self.next_doc_id
         self.next_doc_id += 1
-        self.doc_urls[doc_id] = url
 
         if important_counts is None:
             important_counts = {}
@@ -53,5 +52,5 @@ if __name__ == "__main__":
     idx.add_document("https://a.com", {"cat": 2, "dog": 1})
     idx.add_document("https://b.com", {"cat": 3})
 
-    print("Pages:", idx.doc_urls)
+    print("Pages:", idx.next_doc_id)
     print("Index:", idx.index)
