@@ -1,0 +1,21 @@
+query_id,started_as,cause,change,result,still_open,investigated_by
+Q01,,,,,,
+Q02,,,,,,
+Q03,,,,,,
+Q04,,,,,,
+Q05,,,,,,
+Q06,,,,,,
+Q07,,,,,,
+Q08,,,,,,
+Q09,,,,,,
+Q10,,,,,,
+Q11,,,,,,
+Q12,,,,,,
+Q13,,,,,,
+Q14,,,,,,
+Q15,,,,,,
+Q16,,Empty calendar variants occupy ranks 1-3; the actual series schedule is rank 6.,Console preserves the existing ranked order and measures it reproducibly.,All top-ten URLs unchanged. Provisional P@5 is 0.80; ranking diversity remains open.,Ask C to investigate duplicate-like variants and thin event pages; student review of grades pending.,D draft prepared with assistant; student review pending
+Q17,,The first results contain real advising hours and contacts; several URL variants repeat the same information.,Added reproducible comparisons to protect the useful results.,All top-ten URLs unchanged. Provisional P@5 is 1.00.,Repeated URL variants consume result slots; student review of grades pending.,D draft prepared with assistant; student review pending
+Q18,,Rank 1 is the official handbook; rank 2 is unrelated neuroimaging-handbook news with incidental graduate navigation.,Recorded the off-target page and preserved the successful first result for C to review.,All top-ten URLs unchanged. Provisional P@5 is 0.80 under the recorded handbook-and-policy intent.,Navigation matches and resource-page relevance need a teammate spot-check.,D draft prepared with assistant; student review pending
+Q19,,Only five matches. A publications page and a course-paper page are off-target.,Recorded the limited support coverage and off-target results for B/C; added comparison coverage.,All five URLs unchanged. Provisional P@5 is 0.60 when useful partial support links count.,Support coverage is partial and two FAQ URL variants repeat content; student review of grades pending.,D draft prepared with assistant; student review pending
+Q20,,"The top result is faculty teaching history, followed by tutor recruitment. Actual fall course schedule pages rank lower.",Recorded the ranking weakness for C; added repeatable baseline and regression checks.,"All top-ten URLs unchanged. Provisional P@5 is 0.60, but top-1 relevance is 0.",Candidate weak query because top-1 is off-target; C must investigate a general ranking improvement.,D draft prepared with assistant; student review pending

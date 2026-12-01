@@ -1,5 +1,4 @@
-
-
+"""Run the console from the repository root with python -m search.search."""
 from __future__ import annotations
 
 import argparse
@@ -33,6 +32,8 @@ def run_query(find_urls: FindURLs, query: str) -> QueryResult:
     """Time retrieval through URL resolution, excluding console output."""
     started = perf_counter_ns()
     urls = tuple(islice(find_urls(query, TOP_K), TOP_K))
+    if any(not isinstance(url, str) for url in urls):
+        raise ValueError("search() must return URL strings; check connect_backend()")
     return QueryResult(query, urls, (perf_counter_ns() - started) / 1_000_000)
 
 
@@ -47,7 +48,7 @@ def print_result(result: QueryResult, output: TextIO) -> None:
 
 
 def run_console(find_urls: FindURLs, source: TextIO, output: TextIO) -> None:
-    print("ICS Search | Milestone 2", file=output)
+    print("ICS Search", file=output)
     print("Enter a query, or type :quit to exit.", file=output)
     while True:
         print("Search> ", end="", file=output, flush=True)
@@ -65,12 +66,20 @@ def run_console(find_urls: FindURLs, source: TextIO, output: TextIO) -> None:
 def connect_backend(index_dir: Path) -> tuple[FindURLs, Callable[[], None]]:
     """Adapt the team's search API to a callable returning URLs in result order.
 
-    Assumed handoff: IndexReader(index_dir), search(reader, query, top_k=5)
-    returning URL strings. If the team returns IDs or scored hits, translate
-    those to URLs here using its reader, preserving the returned order.
+    Uses IndexReader(index_dir) and search(reader, query, top_k=5), returning
+    URL strings, as confirmed in the downloaded team repository.
     """
     from .query import IndexReader, search
 
+    if not index_dir.is_dir():
+        raise FileNotFoundError(f"Index directory {index_dir} is missing. Build the index first.")
+    docs_path = index_dir / "docs.tsv"
+    if docs_path.exists():
+        with docs_path.open(encoding="utf-8") as stream:
+            for line in stream:
+                if line.strip() and len(line.rstrip("\r\n").split("\t")) != 3:
+                    raise ValueError("docs.tsv needs 3 columns (ID, URL, length). "
+                                     "Ask Part A to rebuild the index with the current builder.")
     reader = IndexReader(index_dir)
 
     def find_urls(query: str, limit: int) -> Iterable[str]:
@@ -96,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         if exc.name != "search.query":
             raise
         parser.exit(1, "Cannot find search/query.py. Add the team's search backend first.\n")
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         parser.exit(1, f"Could not open index: {exc}\n")
 
     try:
@@ -118,6 +127,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print()
         return 130
+    except (OSError, ValueError) as exc:
+        print(f"Search failed: {exc}", file=sys.stderr)
+        return 1
     finally:
         close()
     return 0
