@@ -31,18 +31,31 @@ Repeated --query options run several queries. --results-json saves batch output.
 Query timings include analysis, retrieval, ranking and URL resolution. They
 exclude reader startup, printing and JSON file output.
 
-RANKING IN THIS SNAPSHOT
+RANKING
 Queries use the same alphanumeric tokenizer and Porter stemmer as the indexer.
-Stop words are retained. Distinct query terms use Boolean AND. A missing term
-gives zero matches. For each matching document, the score sums
-log10(N / df) * (1 + log10(tf + 2 * important_tf)) across query terms.
-It divides the sum by 0.7 * average_length + 0.3 * document_length.
+Query words found on more than 40% of pages (the, of, to, and, is) are
+skipped when the query has rarer words. Words that no page contains, such
+as typos, are skipped too. A rare letters+digits word such as cs121 is also
+searched split, as cs 121.
+Distinct query words use Boolean AND. If no page has every word, the pages
+with at least half of the words are ranked instead, scaled by the share of
+words they match.
+For each page, the score sums
+log10(N / df) * (1 + log10(tf + 2 * important_tf)) across query words and
+divides it by 0.7 * average_length + 0.3 * document_length.
+The 50 best pages are then re-ranked: the score is multiplied by
+1 + 1.0 * (share of query words in the page title)
+  + 0.5 * (share of query words in the URL).
+Important text comes from titles, headings and bold tags. Ties use the
+smaller document ID.
 
-The stored document length is the square root of the sum of squared boosted
-log-frequency weights over its terms. Important text comes from titles,
-headings and bold tags. Ties use the smaller document ID. This description was
-checked against indexer/weighting.py and the executed code in search/ranking.py.
-Part C must review it if its final scoring changes are merged.
+DUPLICATES
+While building, a page is skipped if its text exactly matches a page already
+indexed (exact duplicate), or if its SimHash fingerprint differs from one in
+at most 2 of 64 bits and its word count is within 10% (near duplicate). Each
+distinct word votes once in the fingerprint. Only the first page of each
+group is indexed. On developer.zip this skips about 2,800 exact and 10,300
+near duplicates and keeps 40,552 pages.
 
 TESTS
 Build the separate three-page fixture index first.

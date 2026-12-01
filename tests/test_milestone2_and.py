@@ -30,8 +30,10 @@ class BooleanANDTests(unittest.TestCase):
     def test_query_order_and_duplicate_terms_preserve_intersection(self):
         self.assert_urls("telescope galaxy galaxy", "both")
 
-    def test_missing_term_excludes_every_document(self):
-        self.assert_urls("galaxy qzxnonexistent")
+    def test_unknown_word_is_ignored(self):
+        # Milestone 3: a word no page contains (e.g. a typo) is skipped
+        self.assert_urls("galaxy qzxnonexistent", "both", "galaxy-only")
+        self.assert_urls("qzxnonexistent")
 
 
 if __name__ == "__main__":

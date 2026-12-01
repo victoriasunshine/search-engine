@@ -86,7 +86,8 @@ class DuplicateDetector:
             return None
         normalized = " ".join(words)
         digest = format(stable_hash(normalized), "016x")
-        fingerprint = simhash(words)
+        # each distinct word votes once, so repeated template words can't dominate
+        fingerprint = simhash(list(dict.fromkeys(words)))
         bands = [(fingerprint >> (16 * band)) & 65535 for band in range(4)]
         with self.lock, self.db:
             for (old_text,) in self.db.execute(

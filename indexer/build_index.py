@@ -12,9 +12,11 @@ Then the partial indexes are merged into the final index:
     postings.txt   term<TAB>doc,tf,imp doc,tf,imp ...   (one line per term)
     lexicon.tsv    term<TAB>df<TAB>byte offset<TAB>byte length in postings.txt
     seek.json      every 64th lexicon term + its byte offset in lexicon.tsv
-    docs.tsv       doc_id<TAB>url
+    docs.tsv       doc_id<TAB>url<TAB>vector length (for cosine)
+    titles.tsv     doc_id<TAB>page title (for the title boost)
     meta.json      the Milestone 1 numbers
 """
+
 
 import argparse
 import heapq
@@ -24,6 +26,7 @@ import shutil
 import sys
 import time
 
+from indexer.duplicates import DuplicateDetector
 from indexer.document_parser import iter_documents
 from indexer.inverted_index import InvertedIndex
 from indexer.tokenizer import count_terms
@@ -82,6 +85,8 @@ def build(corpus, out_dir, max_postings=MAX_POSTINGS):
     partial_paths = []
     postings_in_memory = 0
     pages_read = skipped_empty = skipped_repeat = 0
+    skipped_exact = skipped_near = 0
+    duplicates = DuplicateDetector(os.path.join(partial_dir, "duplicates.sqlite3"), threshold=2)
 
     def offload():
         """Write the in-memory postings to the next partial file, then clear."""
@@ -94,7 +99,8 @@ def build(corpus, out_dir, max_postings=MAX_POSTINGS):
         print("  offloaded partial index %d (%d docs so far)"
               % (len(partial_paths), index.next_doc_id))
 
-    with open(os.path.join(out_dir, "docs.tsv"), "w", encoding="utf-8") as docs_file:
+    with open(os.path.join(out_dir, "docs.tsv"), "w", encoding="utf-8") as docs_file, \
+        open(os.path.join(out_dir, "titles.tsv"), "w", encoding="utf-8") as titles_file:       
         for doc in iter_documents(corpus):
             pages_read += 1
             if doc.url in index.seen_urls:      # same URL (fragment removed) again
@@ -105,12 +111,24 @@ def build(corpus, out_dir, max_postings=MAX_POSTINGS):
             if not term_counts:                  # no words at all: nothing to index
                 skipped_empty += 1
                 continue
+
+            # Same text as a page already indexed (or nearly): skip it, so
+            # copies under different URLs don't fill several result slots.
+            duplicate = duplicates.check_and_add(doc.text)
+            if duplicate == "exact":
+                skipped_exact += 1
+                continue
+            if duplicate == "near":
+                skipped_near += 1
+                continue
             # Counts inside title / headings / bold, for ranking later.
             important_counts = count_terms(doc.important_text)
 
             doc_id = index.add_document(doc.url, term_counts, important_counts)
             length = doc_length(term_counts, important_counts)
             docs_file.write("%d\t%s\t%.6f\n" % (doc_id, doc.url, length))
+            # The page title, for the title boost at search time.
+            titles_file.write("%d\t%s\n" % (doc_id, doc.title_text[:300]))
             postings_in_memory += len(term_counts)
             if postings_in_memory >= max_postings:
                 offload()
@@ -121,11 +139,12 @@ def build(corpus, out_dir, max_postings=MAX_POSTINGS):
     if postings_in_memory:
         offload()
 
+    duplicates.close()
     unique_terms = merge(partial_paths, out_dir)
     shutil.rmtree(partial_dir)
 
     size = sum(os.path.getsize(os.path.join(out_dir, f))
-               for f in ("postings.txt", "lexicon.tsv", "seek.json", "docs.tsv"))
+               for f in ("postings.txt", "lexicon.tsv", "seek.json", "docs.tsv", "titles.tsv"))
     stats = {
         "documents": index.next_doc_id,
         "unique_tokens": unique_terms,
@@ -135,6 +154,8 @@ def build(corpus, out_dir, max_postings=MAX_POSTINGS):
         "pages_read": pages_read,
         "skipped_empty": skipped_empty,
         "skipped_repeated_url": skipped_repeat,
+        "skipped_exact_duplicate": skipped_exact,
+        "skipped_near_duplicate": skipped_near,
         "build_seconds": round(time.time() - start),
         "peak_memory_mb": None if peak_memory_mb() is None else round(peak_memory_mb()),
     }
@@ -210,8 +231,9 @@ def main():
     print("  Unique tokens:       %d" % stats["unique_tokens"])
     print("  Index size on disk:  %d KB" % stats["index_size_kb"])
     print("  Partial indexes:     %d" % stats["partial_indexes"])
-    print("  Skipped: %d empty, %d repeated URL"
-          % (stats["skipped_empty"], stats["skipped_repeated_url"]))
+    print("  Skipped: %d empty, %d repeated URL, %d exact duplicate, %d near duplicate"
+        % (stats["skipped_empty"], stats["skipped_repeated_url"],
+            stats["skipped_exact_duplicate"], stats["skipped_near_duplicate"]))
     print("  Build time:          %ds" % stats["build_seconds"])
     if stats["peak_memory_mb"] is not None:
         print("  Peak memory:         %d MB" % stats["peak_memory_mb"])

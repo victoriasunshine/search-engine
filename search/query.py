@@ -1,10 +1,24 @@
 # stems query, looks  up postings
+# stems query, looks  up postings
 import bisect
 import json
+import math
 import os
+import re
 from indexer.tokenizer import tokenize, stem
 from search.ranking import rank
 
+# Query words found on more than this share of all pages ("the", "of", "to",
+# "and", "is") are skipped when the query has rarer words. They barely change
+# the ranking (idf near 0) but have the longest postings lists, so skipping
+# them makes long questions faster and stops them from blocking AND matches.
+COMMON_TERM_RATIO = 0.4
+
+# Score multipliers for pages whose title / URL contains the query words:
+# score * (1 + TITLE_BOOST * share of query words in the title
+#            + URL_BOOST * share of query words in the URL)
+TITLE_BOOST = 1.0
+URL_BOOST = 0.5
 
 
 def query_terms(query):
@@ -74,7 +88,14 @@ class IndexReader:
                 self.doc_urls[int(doc_id)] = url
                 self.doc_lengths[int(doc_id)] = float(length)
         self.average_length = sum(self.doc_lengths.values()) / max(len(self.doc_lengths), 1)
-
+                # page titles for the title boost (older indexes have no titles.tsv)
+        self.doc_titles = {}
+        titles_path = os.path.join(index_dir, "titles.tsv")
+        if os.path.exists(titles_path):
+            with open(titles_path, encoding = "utf-8") as f:
+                for line in f:
+                    doc_id, title = line.rstrip("\n").split("\t", 1)
+                    self.doc_titles[int(doc_id)] = title
         #meta.json holds m1 numbers, grab page count
         with open(os.path.join(index_dir,"meta.json")) as f:
             self.total_docs = json.load(f)["documents"]
@@ -132,26 +153,78 @@ class IndexReader:
         self.lexicon_file.close()
         self.postings_file.close()
         
+def split_rare_codes(reader, terms, top_k):
+    """A letters+digits word that is rare ("cs121") is also searched as two
+    words ("cs 121"), because pages usually write course codes with a space."""
+    result = []
+    for term in terms:
+        entry = reader.find_term(term)
+        parts = re.findall(r"[a-z]+|[0-9]+", term)
+        if len(parts) > 1 and (entry is None or entry[0] < top_k):
+            result.extend(part for part in parts if part not in result)
+        elif term not in result:
+            result.append(term)
+    return result
+
+
+def drop_common_terms(reader, terms):
+    """Skip words found on most pages (see COMMON_TERM_RATIO), unless every
+    known word is that common ("to be or not to be"). Words no page contains,
+    such as typos, are dropped too, so they can't empty the results."""
+    known = [term for term in terms if reader.find_term(term) is not None]
+    rare = [term for term in known
+            if reader.find_term(term)[0] <= COMMON_TERM_RATIO * reader.total_docs]
+    return rare or known
+
+
+def partial_matches(postings_lists):
+    "pages that contain at least half of the query words"
+    need = max(1, math.ceil(len(postings_lists) / 2))
+    counts = {}
+    for postings in postings_lists:
+        for doc_id in postings:
+            counts[doc_id] = counts.get(doc_id, 0) + 1
+    return [doc_id for doc_id, count in counts.items() if count >= need]
+
+
+def field_boost(reader, terms):
+    "returns doc_id -> multiplier for query words in the page's title and URL"
+    wanted = set(terms)
+
+    def boost(doc_id):
+        title_terms = {stem(t) for t in tokenize(reader.doc_titles.get(doc_id, ""))}
+        url_terms = {stem(t) for t in tokenize(reader.doc_urls[doc_id])}
+        in_title = len(wanted & title_terms) / len(wanted)
+        in_url = len(wanted & url_terms) / len(wanted)
+        return 1 + TITLE_BOOST * in_title + URL_BOOST * in_url
+
+    return boost
+
+
 def search(reader, query, top_k=5):
     "AND-match the query, rank the matches with tf-idf, return the top_k URLs"
     terms = query_terms(query)
+    terms = split_rare_codes(reader, terms, top_k)
+    terms = drop_common_terms(reader, terms)
     postings_lists = []
 
     for term in terms:
         postings = reader.get_postings(term)
 
-        if not postings:
-            return []
-
         postings_lists.append(postings)
 
+    if not postings_lists:
+        return []
+
     results = boolean_and(postings_lists)
-    ranked = rank(results, postings_lists, reader.total_docs, 
-                  reader.doc_lengths, reader.average_length, top_k)
+    # No page has every word: rank the pages that have most of them instead.
+    if not results:
+        results = partial_matches(postings_lists)
+    ranked = rank(results, postings_lists, reader.total_docs,
+                  reader.doc_lengths, reader.average_length, top_k,
+                  total_terms=len(terms), field_boost=field_boost(reader, terms))
 
     return [reader.doc_urls[doc_id] for doc_id in ranked]
-
-
 # This test only runs when you run query.py directly
 if __name__ == "__main__":
     import time  # used as a stopwatch to time each lookup
